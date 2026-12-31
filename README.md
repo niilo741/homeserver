@@ -1,6 +1,6 @@
 # Health
 
-A private dashboard for Garmin data, with older Apple Watch history. Python standard library only.
+A private dashboard for Garmin data, with older Apple Watch history. Python standard library only. Running on Raspberry Pi.
 
 ## Set up
 
