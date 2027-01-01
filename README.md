@@ -2,28 +2,44 @@
 
 A private dashboard for Garmin data, with older Apple Watch history. Python standard library only. Running on Raspberry Pi.
 
-## Set up
+## Set up on the Raspberry Pi
 
-1. Create a key in Garmin Connect: https://connect.garmin.com/app/settings/personalApiToken
-2. Copy it, then save it from this folder:
-
-   ```bash
-   (umask 077; pbpaste > data/garmin_key.txt)
-   ```
-
-3. Start the dashboard, open http://localhost:8321 and press **Sync now**:
+1. Get the code:
 
    ```bash
-   python3 server.py
+   git clone https://github.com/niilo741/homeserver.git ~/homeserver
+   cd ~/homeserver
    ```
 
-4. Import Apple Watch history once. On the iPhone: Health, profile picture, Export All Health Data.
+2. Create a key in Garmin Connect: https://connect.garmin.com/app/settings/personalApiToken
+   Run this, paste the key and press Enter:
 
    ```bash
-   python3 apple_health.py ~/Downloads/export.zip
+   (umask 077; mkdir -p data; read -rsp "Key: " K; echo "$K" > data/garmin_key.txt)
    ```
 
-The Garmin key expires after at most one year. Garmin emails a reminder; replace the file then.
+3. Install [Tailscale](https://tailscale.com/download/linux) on the Pi and the phone, signed in to the same account.
+
+4. Run the dashboard as a systemd service named `health`, with this command:
+
+   ```bash
+   /usr/bin/python3 server.py --public-host <pi-name>.<tailnet>.ts.net
+   ```
+
+5. Share it inside the tailnet, then open `https://<pi-name>.<tailnet>.ts.net` and press **Sync now**:
+
+   ```bash
+   sudo tailscale serve --bg 8321
+   ```
+
+   Do not use `tailscale funnel`: the dashboard has no login.
+
+6. Optional: copy an Apple Health export to the Pi and import it once:
+
+   ```bash
+   python3 apple_health.py ~/export.zip
+   ```
+
 
 ## How it works
 
