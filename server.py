@@ -25,7 +25,11 @@ class Handler(SimpleHTTPRequestHandler):
         port = self.server.server_port
         hosts = {f"localhost:{port}", f"127.0.0.1:{port}"}
         origin = self.headers.get("Origin")
-        if self.headers.get("Host") in hosts and (not origin or origin in {f"http://{h}" for h in hosts}):
+        origins = {f"http://{h}" for h in hosts}
+        if self.server.public_host:
+            hosts.add(self.server.public_host)
+            origins.add(f"https://{self.server.public_host}")
+        if self.headers.get("Host") in hosts and (not origin or origin in origins):
             return True
         self.reply({"error": "Forbidden"}, 403)
         return False
@@ -71,9 +75,11 @@ if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--port", type=int, default=8321)
     args.add_argument("--db", default=db.DEFAULT_PATH)
+    args.add_argument("--public-host", help="extra host name to accept, such as a Tailscale name")
     args = args.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     server.db_path = args.db
+    server.public_host = args.public_host
     print(f"Health dashboard: http://localhost:{args.port}")
     try:
         server.serve_forever()
